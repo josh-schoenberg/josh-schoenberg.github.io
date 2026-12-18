@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>2026 MLB Rookie Swing Report</title>
+<meta name="claude:search" content="Interactive report on 2026 MLB rookie hitters. Shows swing and plate-discipline metrics from Baseball Savant, including average bat speed, swing rate, whiff rate, zone and chase swing rates and zone contact rate. Has a ranked leaderboard, a scatter plot with selectable axes, and a sortable player table. Styled as a navy and red printable scouting report.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Arimo:wght@400;700&display=swap">
+<style>
+:root{--navy:#0C2340;--red:#D50032;--ink:#1C2430;--slate:#4A5A6E;--light:#EEF1F5;--rule:#C9D1DB;--desk:#DDE2E9;--f:'Arimo','Liberation Sans','Helvetica Neue',Arial,sans-serif;color-scheme:light}
+*{box-sizing:border-box}
+html{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body{margin:0;background:var(--desk);color:var(--ink);font-family:var(--f);font-size:13px;line-height:1.3;padding:24px 16px}
+.sheet{background:#fff;max-width:816px;margin:0 auto 24px;box-shadow:0 1px 3px rgba(12,35,64,.18);display:flex;flex-direction:column;min-height:1056px}
+.band{height:8px;background:var(--navy)}.inner{padding:0 24px;display:flex;flex-direction:column;flex:1;min-width:0}
+.tblock{padding:18px 0 14px;display:flex;gap:20px;align-items:center}.tblock img{height:96px;width:auto}.lhead img{height:30px;width:auto}.org{color:var(--red);font-weight:700;font-size:11px;letter-spacing:.04em}
+.title{color:var(--navy);font-weight:700;font-size:27px;margin:4px 0 2px}.sub{color:var(--slate);font-size:16px}.meta{color:var(--slate);font-size:11px;margin-top:6px}
+.trule{border-top:1.4px solid var(--navy);position:relative;margin-bottom:16px}.trule::after{content:"";position:absolute;left:0;top:0;width:96px;height:4px;background:var(--red)}
+.lhead{display:flex;align-items:center;gap:10px;padding:12px 0 9px;border-bottom:.7px solid var(--rule)}.lhead .org{flex:1}.lhead .doc{color:var(--slate);font-size:11px}
+.exec{background:var(--light);border-left:4px solid var(--navy);padding:11px 16px 12px}.exec p{margin:0;line-height:1.45}
+.lbl{color:var(--red);font-weight:700;font-size:13px;text-transform:uppercase;display:inline-block;border-bottom:1.4px solid var(--red);padding-bottom:2px;margin-bottom:9px}
+h1{display:flex;align-items:center;gap:10px;color:var(--navy);font-size:20px;margin:26px 0 14px;padding-bottom:7px;border-bottom:1.4px solid var(--navy)}h1::before{content:"";width:4px;align-self:stretch;background:var(--red)}
+h2{color:var(--navy);font-size:14px;margin:16px 0 6px;padding-bottom:4px;border-bottom:.7px solid var(--rule)}
+.blist{margin:0 0 14px;padding-left:18px;line-height:1.45}.blist li+li{margin-top:5px}p.body{line-height:1.45;margin:0 0 10px}
+.pick{display:grid;grid-template-columns:auto 1fr;gap:8px 12px;margin-bottom:14px;align-items:start}.pl{color:var(--red);font-weight:700;font-size:11px;padding-top:5px}
+.chips{display:flex;flex-wrap:wrap;gap:5px}.chip{font:inherit;font-size:11px;border:.7px solid var(--rule);background:var(--light);color:var(--ink);border-radius:3px;padding:3px 10px;cursor:pointer}
+.chip:hover{border-color:var(--navy)}.chip[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff;font-weight:700;cursor:default}
+.chip:focus-visible{outline:2px solid var(--red);outline-offset:1px}
+.fig{margin:0 0 12px;position:relative}.fig>svg{width:100%;height:auto;display:block}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:11px;margin:6px 0 8px 8px}.legend span{display:inline-flex;align-items:center;gap:6px}
+.note-box{background:var(--light);border-left:4px solid var(--red);padding:10px 16px 11px;margin:0 0 14px}.note-box .lbl{margin-bottom:6px}.note-box p{margin:0;font-size:12px;line-height:1.45}
+.tw{overflow-x:auto;margin:6px 0 4px}table{width:100%;border-collapse:collapse;font-size:11px;font-variant-numeric:tabular-nums}
+th{background:var(--navy);color:#fff;text-align:left;padding:6px 8px;border-bottom:1.4px solid var(--red);vertical-align:bottom}td{padding:5px 8px;white-space:nowrap}th.n,td.n{text-align:right}
+th button{font:inherit;font-weight:700;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:inherit}
+tbody tr:nth-child(even){background:var(--light)}tbody tr:last-child td{border-bottom:1.4px solid var(--navy)}td.up{color:#A80028;font-weight:700}td.dn{color:var(--navy);font-weight:700}
+.plink{color:var(--navy);text-decoration:underline;text-decoration-color:var(--red);text-underline-offset:2px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:.7px solid var(--rule);border-top:4px solid var(--navy);margin:16px 0 4px}
+.kpis div{padding:10px 8px;text-align:center;border-left:.7px solid var(--rule);display:flex;flex-direction:column;gap:3px}.kpis div:first-child{border-left:0}
+.kpis b{font-size:24px;color:var(--navy);line-height:1.2}.kpis span{font-size:10.5px;font-weight:700;color:var(--slate);text-transform:uppercase}
+.foot{margin-top:auto;border-top:.7px solid var(--rule);display:flex;justify-content:space-between;gap:12px;padding:9px 0 14px;font-size:11px;color:var(--slate);flex-wrap:wrap}
+.tip{position:absolute;display:none;pointer-events:none;background:#fff;border:.7px solid var(--rule);border-left:3px solid var(--red);box-shadow:0 2px 6px rgba(12,35,64,.18);padding:5px 9px;font-size:11px;line-height:1.4;white-space:nowrap;z-index:2}.tip b{color:var(--navy)}
+.small{font-size:11px;color:var(--slate);margin:4px 0 12px}
+@media (max-width:640px){.sheet{min-height:0}.kpis{grid-template-columns:repeat(2,1fr)}.kpis div:nth-child(3){border-left:0}.kpis div:nth-child(n+3){border-top:.7px solid var(--rule)}.title{font-size:22px}.lhead .doc{display:none}}
+@media print{body{background:#fff;padding:0}.sheet{box-shadow:none;margin:0;break-after:page;min-height:auto}}
+</style></head><body><div id="app"></div>
+<script>
+(()=>{
+const D=[["Edwin Arroyo", 695490, 22, 160, 57.8, 26.8, 77.3, 39.7, 84.1, 69.2], ["Harry Ford", 695670, 23, 118, 42.0, 25.5, 66.4, 18.7, 80.0, 69.2], ["Dylan Beavers", 687637, 24, 363, 42.0, 25.3, 60.5, 23.8, 83.2, 72.5], ["Max Clark", 703601, 21, 206, 46.0, 16.7, 63.7, 28.1, 90.5, 73.7], ["A.J. Ewing", 805999, 21, 492, 46.1, 24.6, 67.4, 26.7, 84.5, 70.4], ["Ryan Waldschmidt", 814439, 23, 284, 43.6, 31.7, 62.2, 25.0, 80.7, 72.4], ["Brice Matthews", 694728, 24, 233, 46.6, 36.0, 68.1, 25.5, 74.7, 73.0], ["Kevin McGonigle", 805808, 21, 707, 42.9, 16.2, 67.2, 19.6, 89.0, 71.2], ["Daniel Susac", 691740, 25, 161, 55.6, 23.8, 72.3, 41.8, 88.6, 68.7], ["Victor Mesa Jr.", 683748, 24, 262, 55.0, 25.5, 77.2, 34.9, 80.6, 74.0], ["Ben Malgeri", 701162, 26, 140, 44.7, 27.0, 66.9, 23.8, 82.6, 68.7], ["Jimmy Crooks", 699625, 24, 149, 49.7, 34.2, 66.1, 36.3, 75.6, 71.9], ["Rafael Flores Jr.", 804668, 25, 163, 45.2, 30.7, 61.2, 27.7, 77.8, 73.9], ["Chase DeLauter", 800050, 24, 559, 42.3, 15.0, 65.4, 21.1, 91.2, 71.5], ["Angel Genao", 694197, 22, 139, 44.3, 23.0, 65.8, 26.7, 86.4, 72.5], ["Henry Bolte", 703607, 22, 473, 50.0, 32.8, 73.6, 28.4, 79.6, 76.8], ["Hao-Yu Lee", 701678, 23, 364, 46.9, 27.2, 65.9, 29.1, 82.8, 71.3], ["Travis Bazzana", 683953, 23, 517, 45.9, 23.2, 65.7, 27.3, 86.2, 69.8], ["Blaze Jordan", 691458, 23, 199, 54.3, 20.8, 73.4, 35.7, 86.5, 72.7], ["Bryan Torres", 663494, 28, 189, 44.3, 21.8, 61.6, 27.0, 87.1, 65.8], ["Jacob Gonzalez", 694378, 24, 227, 55.5, 21.1, 73.7, 37.7, 82.8, 71.2], ["Leo Bernal", 699024, 22, 102, 46.6, 26.2, 66.9, 29.2, 84.3, 73.6], ["Joshua Baez", 695491, 23, 108, 55.0, 35.2, 70.5, 39.6, 74.6, 77.5], ["George Lombard Jr.", 806146, 21, 166, 46.8, 25.6, 66.2, 27.2, 82.5, 72.3], ["Tommy Troy", 694371, 24, 143, 45.0, 25.9, 63.2, 27.7, 81.9, 72.0], ["Wade Meckler", 685133, 26, 337, 44.0, 20.8, 66.0, 23.0, 89.3, 69.0], ["TJ Rumfield", 681198, 26, 631, 48.3, 18.8, 70.6, 30.3, 91.5, 68.4], ["Tyler Callihan", 682997, 26, 107, 55.0, 34.3, 77.0, 33.5, 72.7, 70.2], ["Tristan Peters", 671976, 26, 491, 53.6, 23.0, 74.7, 32.6, 83.5, 69.7], ["Brett Bateman", 703520, 24, 181, 42.6, 14.7, 56.9, 28.3, 92.2, 67.9], ["Spencer Jones", 682987, 25, 289, 53.2, 38.7, 77.0, 35.3, 73.0, 77.1], ["Denzer Guzman", 694203, 22, 304, 53.3, 27.0, 73.4, 33.6, 79.6, 74.4], ["Samuel Basallo", 694212, 21, 399, 52.9, 31.5, 69.8, 39.9, 79.1, 74.3], ["Munetaka Murakami", 808959, 26, 553, 40.7, 42.3, 61.8, 22.2, 66.6, 74.7], ["Nathan Church", 701675, 25, 470, 56.2, 20.5, 72.7, 42.2, 85.4, 69.6], ["Colt Emerson", 806068, 20, 241, 53.6, 34.1, 69.4, 38.9, 73.6, 72.5], ["Alex Freeland", 690976, 24, 269, 40.1, 27.7, 59.6, 21.7, 79.7, 70.8], ["Joe Mack", 691788, 23, 330, 48.0, 25.5, 68.7, 28.1, 83.1, 74.3], ["Eduardo Valencia", 680664, 26, 138, 52.8, 26.8, 71.5, 35.3, 80.1, 73.1], ["Abimelec Ortiz", 694673, 24, 136, 50.5, 23.4, 66.4, 37.1, 85.0, 75.8], ["Jim Jarvis", 805347, 25, 124, 44.2, 18.8, 61.9, 28.0, 89.6, 71.0], ["Turner Hill", 806367, 27, 124, 40.2, 13.6, 59.1, 20.3, 91.3, 65.3], ["Charles McAdoo", 807727, 24, 106, 49.1, 21.5, 67.0, 32.5, 82.8, 73.7], ["Pedro Ramirez", 699393, 22, 266, 50.2, 20.2, 68.8, 32.9, 88.5, 72.1], ["Jase Bowen", 687749, 25, 103, 52.2, 36.6, 62.1, 43.7, 75.2, 73.5], ["Sal Stewart", 701398, 22, 700, 49.6, 27.0, 69.1, 32.1, 78.8, 72.1], ["Carter Jensen", 695600, 22, 603, 44.7, 29.7, 67.5, 24.1, 80.3, 73.9], ["Drew Cavanaugh", 701852, 24, 166, 46.2, 29.2, 67.1, 27.0, 81.6, 69.1], ["Luis Lara", 800325, 21, 212, 42.1, 17.0, 61.9, 24.7, 88.2, 71.4], ["Hector Rodriguez", 699302, 22, 152, 55.7, 27.2, 72.1, 42.8, 82.0, 75.0], ["Petey Halpin", 690984, 24, 195, 59.0, 25.1, 81.3, 38.6, 80.5, 69.7], ["JJ Wetherholt", 802139, 23, 619, 42.0, 20.2, 63.0, 21.2, 85.4, 71.9], ["Sam Antonacci", 803011, 23, 557, 42.5, 14.7, 63.0, 21.8, 90.1, 69.6], ["Justin Crawford", 702222, 22, 465, 53.3, 17.7, 69.3, 37.6, 88.0, 69.2], ["Moises Ballesteros", 694208, 22, 352, 51.1, 28.5, 69.3, 37.2, 83.0, 72.2], ["Victor Bericoto", 682674, 24, 116, 55.9, 31.1, 73.1, 41.9, 86.4, 74.5], ["Brandon Valenzuela", 678218, 25, 271, 49.4, 25.8, 71.4, 28.5, 85.5, 72.6], ["Cooper Pratt", 806198, 21, 266, 46.4, 21.8, 63.1, 29.8, 86.9, 69.9], ["Dustin Harris", 687957, 26, 152, 48.7, 19.3, 65.1, 33.2, 87.5, 66.8], ["Yohendrick Pinango", 682818, 24, 180, 50.9, 25.6, 67.1, 35.2, 80.0, 75.6], ["Tommy White", 695720, 23, 195, 55.2, 21.9, 69.7, 42.4, 87.0, 69.3], ["Bryce Eldridge", 805811, 21, 448, 43.1, 27.1, 64.7, 24.6, 82.1, 73.4], ["Nick Yorke", 694377, 24, 117, 49.2, 25.0, 68.7, 32.1, 83.2, 72.6], ["Jose Fernandez", 699912, 22, 222, 45.8, 24.9, 56.4, 36.4, 86.1, 74.0], ["Sung-Mun Song", 823550, 29, 154, 42.8, 21.9, 62.6, 23.6, 84.5, 71.9], ["Cole Carrigg", 694249, 24, 372, 53.4, 25.2, 74.0, 36.3, 85.3, 73.2], ["Braden Montgomery", 695731, 23, 365, 50.4, 30.1, 76.4, 27.4, 81.0, 69.7], ["Kaelen Culpepper", 701785, 23, 128, 54.0, 26.4, 67.0, 42.8, 86.8, 73.7], ["Kazuma Okamoto", 672960, 30, 636, 46.9, 32.8, 67.7, 27.3, 77.9, 73.1], ["Esmerlyn Valdez", 699013, 22, 287, 41.3, 40.2, 64.8, 21.0, 67.4, 74.8], ["Konnor Griffin", 804606, 20, 339, 51.8, 28.9, 68.1, 37.6, 80.5, 75.4], ["Carson Benge", 701807, 23, 654, 45.8, 21.4, 63.8, 28.0, 86.3, 71.0], ["Juan Brito", 682877, 24, 115, 51.6, 27.2, 71.9, 32.1, 82.5, 69.7], ["Jonah Cox", 813841, 24, 169, 52.5, 37.3, 71.0, 33.8, 68.9, 68.7], ["Owen Caissie", 683357, 23, 330, 46.2, 35.6, 64.6, 30.0, 77.6, 75.1]]; // [name, mlbam id, age, PA, swing%, whiff%, zone swing%, chase%, zone contact%, avg bat speed]
+const K=['n','id','age','pa','sw','wh','zs','os','izc','spd'],P=D.map(r=>Object.fromEntries(K.map((k,i)=>[k,r[i]])));
+const M={spd:['Avg. Bat Speed','mph'],sw:['Swing %','%'],wh:['Whiff %','%'],zs:['Zone Swing %','%'],os:['Chase %','%'],izc:['Zone Contact %','%'],pa:['Plate Appearances',''],age:['Age','']};
+const MK=Object.keys(M),RATE=['spd','sw','wh','zs','os','izc'];
+const S={bm:'spd',sx:'os',sy:'wh',sort:'pa',dir:-1};
+const TODAY=new Date().toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'}),NP=5,NM=P.length;
+const srt=a=>[...a].sort((x,y)=>x-y),q=(a,p)=>{const s=srt(a),i=(s.length-1)*p,l=Math.floor(i);return s[l]+(s[Math.ceil(i)]-s[l])*(i-l)};
+const med=a=>q(a,.5),col=k=>P.map(p=>p[k]),f1=v=>v.toFixed(1),fv=(k,v)=>k==='pa'||k==='age'?String(v):f1(v);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const by=(k,d)=>[...P].sort((a,b)=>d*(b[k]-a[k]));
+const url=p=>`https://baseballsavant.mlb.com/savant-player/${p.id}`;
+const ticks=(lo,hi)=>{const s=hi-lo,st=s>40?10:s>20?5:s>10?2:s>4?1:s>2?.5:.25,o=[];for(let t=Math.ceil(lo/st)*st;t<=hi+1e-9;t+=st)o.push(+t.toFixed(2));return o};
+const LOGO='data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjguMTUgNzIiPjxwYXRoIGZpbGw9IiNmZmYiIGQ9Ik0xMTcuNDQgMEgxMC42OGExMC43NiAxMC43NiAwIDAgMC03LjU3IDMuMDhBMTAuNjQgMTAuNjQgMCAwIDAgMCAxMC43djQ3LjY0YTEwLjU2IDEwLjU2IDAgMCAwIDMuMSA3LjU5IDEwLjY5IDEwLjY5IDAgMCAwIDcuNTggMy4xM2gxMDYuNzZhMTAuNzEgMTAuNzEgMCAwIDAgMTAuNjYtMTAuNzJWMTAuNjlBMTAuNjEgMTAuNjEgMCAwIDAgMTE3LjQ0IDB6Ii8+PHBhdGggZmlsbD0iI2JmMGQzZSIgZD0iTTEyNC4zNSAxMC42OWE2Ljg2IDYuODYgMCAwIDAtNi45MS02Ljk0SDg3LjZsMTcuMTIgMjguNjEgMS41OC4yIDEgMS4zMXYxLjIybDEuMDguMjIgMSAxLjM2djEuMThsMS4xMi4yIDEuMTMgMS4yM1Y0MmExOC41NCAxOC41NCAwIDAgMCA0LjUgM2MxLjUxLjU4IDEuNjggMyAyLjU5IDQuMjkgMS4xNCAxLjg4IDIuNyAyLjYzIDIuMzcgMy42OC0uNzYgMi44MS0zLjY0IDcuNTUtNi4zMiA3Ljc3aC0xMC42djQuNTRoMTMuMjhhNi45NCA2Ljk0IDAgMCAwIDYuOTEtN1YxMC42OSIvPjxwYXRoIGZpbGw9IiMwNDFlNDIiIGQ9Ik01MS4zNSA2MC44MWgtNS4xM2MwLTEyLjgyIDQuMzMtMTkuOTEgOS41Mi0yMS4zMi43MS0uMTMuMzctMy42My0uNTMtNC43aC0zYy0uNDggMC0uMi0uOS0uMi0uOWwyLjQzLTUuMTktLjMzLTEuNDJoLTguOThsNy4zOC01LjE2Yy4zNC0xMy42MSAxNC4zLTE0LjY3IDIyLjcxLTkgNSAzLjMxIDUuMzggOS44NyA1IDE0LjQtLjA2LjI5LTEuMy4xLTEuMy4xcy0uODUgNSAxLjM3IDVoOS44MWM0LS4xNiA3Ljg2IDIuNTUgNy44NiAyLjU1bC45NC0zLjQzTDc3LjQxIDMuNzVIMTAuNjhhNyA3IDAgMCAwLTQuOTQgMiA2LjkzIDYuOTMgMCAwIDAtMiA0Ljk0djQ3LjY1YTYuODQgNi44NCAwIDAgMCAyIDQuOTIgNyA3IDAgMCAwIDQuOTQgMi4wNUg1NGMtMS4wNi0xLjgyLTIuMjctMy44OS0yLjY0LTQuNSIvPjxwYXRoIGZpbGw9IiNmZmYiIGQ9Ik0xMy4zNiA1MC43YTQuNzQgNC43NCAwIDEgMSA0LjcgNC43NCA0LjY5IDQuNjkgMCAwIDEtNC43LTQuNzRNMTI3LjE4IDY5LjY4YzAtLjU0LS4zMi0uNjEtLjc4LS42MWgtMXYyaC40MnYtLjc5aC4zNGwuNDYuNzloLjQ3bC0uNDgtLjc5YS41Mi41MiAwIDAgMCAuNTMtLjU5bS0uNzcuMjNoLS41NnYtLjQ5aC40NmMuMiAwIC40NSAwIC40NS4yMnMtLjEyLjI3LS4zNS4yNyIvPjxwYXRoIGZpbGw9IiNmZmYiIGQ9Ik0xMjYuMjMgNjguMTVhMS45MiAxLjkyIDAgMSAwIDEuOTIgMS45MyAxLjkgMS45IDAgMCAwLTEuOTItMS45M20wIDMuNDNhMS41IDEuNSAwIDAgMSAwLTMgMS41IDEuNSAwIDAgMSAwIDMiLz48L3N2Zz4=',LG=h=>`<img src="${LOGO}" alt="MLB logo" onerror="this.remove()">`;
+const lhead=()=>`<div class="lhead">${LG()}<span class="org">MLB ROOKIE SWING REPORT</span><span class="doc">2026 season · minimum 100 PA</span></div>`;
+const foot=n=>`<div class="foot"><span>Source: Baseball Savant (Statcast), 2026</span><span>${TODAY}</span><span>Page ${n} of ${NP}</span></div>`;
+const kpis=a=>`<div class="kpis">${a.map(([v,l])=>`<div><b>${v}</b><span>${l}</span></div>`).join('')}</div>`;
+const note=(t,l)=>`<div class="note-box"><span class="lbl">${l}</span><p>${t}</p></div>`;
+const chips=(act,cur,keys)=>`<div class="chips">${keys.map(k=>`<button type="button" class="chip" data-act="${act}" data-v="${k}" aria-pressed="${cur===k}">${M[k][0]}</button>`).join('')}</div>`;
+const pick=r=>`<div class="pick">${r.map(([l,h])=>`<div class="pl">${l}</div>${h}`).join('')}</div>`;
+const lg=(f,s,t)=>`<span><svg width="16" height="12" aria-hidden="true"><circle cx="8" cy="6" r="5" fill="${f}" stroke="${s}" stroke-width="1.4"/></svg>${t}</span>`;
+const nm=p=>esc(p.n);
+const PMIN=Math.min(...col('pa')),PMAX=Math.max(...col('pa')),N250=P.filter(p=>p.pa>=250).length;
+
+function page1(){
+  const L=(k,d)=>by(k,d)[0],r=(k,p)=>`${nm(p)}, ${fv(k,p[k])}${M[k][1]==='mph'?' mph':'%'}`,s=k=>String(+med(col(k)).toFixed(1));
+  const li=(t,k,hi,lo)=>`<li><b>${t}:</b> the median rookie is at ${s(k)}${M[k][1]==='mph'?' mph':'%'}. ${hi}: ${r(k,L(k,1))}. ${lo}: ${r(k,L(k,-1))}.</li>`;
+  const rows=RATE.map(k=>{const h=L(k,1),l=L(k,-1);return [`${M[k][0]}${M[k][1]==='mph'?' (mph)':''}`,s(k),`${fv(k,l[k])} · ${nm(l)}`,`${fv(k,h[k])} · ${nm(h)}`]});
+  return `<div class="band"></div><div class="inner">
+  <div class="tblock">${LG()}<div><div class="org">MLB ROOKIES · BASEBALL SAVANT DATA</div><div class="title">2026 Rookie Swing Report</div><div class="sub">Swing and plate-discipline metrics · minimum 100 plate appearances</div><div class="meta">Authored by Josh Schoenberg  |  ${TODAY}</div></div></div>
+  <div class="trule"></div>
+  <div class="exec"><span class="lbl">Executive Summary</span><p>This report covers ${NM} rookies who had at least 100 plate appearances in 2026 (median ${s('pa')} PA, median age ${s('age')}). It summarizes how hard and how often they swing and how well they make contact, using Baseball Savant bat speed, swing rate, whiff rate, zone and chase swing rates, and zone contact rate. The pages show who leads each metric, how pairs of metrics relate, and a sortable table of every player. These are descriptive season totals with no significance threshold, and a rookie with fewer plate appearances is a smaller sample, and ${N250} of the ${NM} have 250 or more.</p></div>
+  ${kpis([[NM,'Rookies in report'],[s('spd'),'Median Avg. Bat Speed · mph'],[s('wh')+'%','Median Whiff %'],[s('os')+'%','Median Chase %']])}
+  <h1>Key takeaways</h1>
+  <ul class="blist">${li('Avg. Bat Speed','spd','Fastest','Slowest')}${li('Whiff %','wh','Highest','Lowest')}${li('Chase %','os','Chases most','Chases least')}${li('Zone Contact %','izc','Best','Lowest')}</ul>
+  <h2>Range by metric</h2>
+  <div class="tw"><table><thead><tr><th>Metric</th><th class="n">Median</th><th>Lowest</th><th>Highest</th></tr></thead><tbody>${rows.map(x=>`<tr><td>${x[0]}</td><td class="n">${x[1]}</td><td>${x[2]}</td><td>${x[3]}</td></tr>`).join('')}</tbody></table></div>
+  <p class="small">Median is across the ${NM} rookies, with each player counted once regardless of plate appearances.</p>
+  ${note('All figures come from the Baseball Savant custom leaderboard for 2026, filtered to players with rookie status. See Data notes and limitations (page 5) for metric definitions and caveats.','Data and methods')}
+  ${foot(1)}</div>`}
+
+function dots(k){
+  const R=by(k,-1),v=R.map(p=>p[k]),m=med(v),W=720,rh=17,x0=150,x1=W-70,yt=30,H=yt+R.length*rh+10;
+  let lo=Math.min(...v),hi=Math.max(...v);const pd=(hi-lo)*.08;lo-=pd;hi+=pd;const x=t=>x0+(t-lo)*(x1-x0)/(hi-lo);
+  let b=`<rect x="${x0}" y="${yt-6}" width="${x1-x0}" height="${H-yt}" fill="#FBFCFD"/>`;
+  ticks(lo,hi).forEach(t=>b+=`<line x1="${x(t)}" x2="${x(t)}" y1="${yt-6}" y2="${H-6}" stroke="#E3E8EE"/><text x="${x(t)}" y="${yt-12}" text-anchor="middle" font-size="11" fill="#4A5A6E">${t}</text>`);
+  b+=`<line x1="${x(m)}" x2="${x(m)}" y1="${yt-6}" y2="${H-6}" stroke="#1C2430" stroke-width="1.6" stroke-dasharray="6 4"/>`;
+  R.forEach((p,i)=>{const y=yt+i*rh+rh/2,hi2=p[k]>m,c=hi2?'#D50032':p[k]<m?'#0C2340':'#9AA5B1';
+    b+=`<g data-r="${i}">${i%2?`<rect x="0" y="${y-rh/2}" width="${W}" height="${rh}" fill="#EEF1F5" opacity=".55"/>`:`<rect x="0" y="${y-rh/2}" width="${W}" height="${rh}" fill="#fff" opacity="0"/>`}<text x="${x0-10}" y="${y+4}" text-anchor="end" font-size="11">${nm(p)}</text><line x1="${x0}" x2="${x(p[k])}" y1="${y}" y2="${y}" stroke="${hi2?'#EFA7B6':'#C5D2E0'}" stroke-width="2"/><circle cx="${x(p[k])}" cy="${y}" r="5" fill="${hi2?'#F0A0B0':'#9FB4CC'}" stroke="${c}" stroke-width="1.6"/><text x="${x(p[k])+10}" y="${y+4}" font-size="11" font-weight="700" fill="${c}">${fv(k,p[k])}</text></g>`});
+  DOT={R,k,m};
+  return `<svg class="dots" viewBox="0 0 ${W} ${H}" role="img" aria-label="${M[k][0]} by rookie">${b}</svg><div class="tip" role="status"></div>`}
+let DOT=null,SC=null;
+function page2(){const k=S.bm,u=M[k][1]==='mph'?' mph':M[k][1];
+  return `<div class="band"></div><div class="inner">${lhead()}<h1>Leaderboard</h1>
+  ${pick([['METRIC',chips('bm',k,MK)]])}
+  <div class="fig"><div class="legend">${lg('#F0A0B0','#D50032','Above rookie median')}${lg('#9FB4CC','#0C2340','Below rookie median')}<span><svg width="22" height="12"><line x1="1" x2="21" y1="6" y2="6" stroke="#1C2430" stroke-width="1.6" stroke-dasharray="5 3"/></svg>Rookie median (${f1(med(col(k)))}${u})</span></div>${dots(k)}</div>
+  ${note('Players are sorted from highest to lowest. Red means above the group median and blue means below it. The axis does not start at zero, so compare the spacing between players rather than the length of the lines. Hover over a row for details.','How to read this')}
+  ${foot(2)}</div>`}
+
+function scatter(){
+  const a=S.sx,b=S.sy,W=720,H=410,x0=60,x1=W-20,yt=14,yb=H-48,xs=col(a),ys=col(b);
+  const rg=v=>{const lo=Math.min(...v),hi=Math.max(...v),pd=(hi-lo)*.07||1;return[lo-pd,hi+pd]},[xl,xh]=rg(xs),[yl,yh]=rg(ys);
+  const x=v=>x0+(v-xl)*(x1-x0)/(xh-xl),y=v=>yb-(v-yl)*(yb-yt)/(yh-yl);
+  let s=`<rect x="${x0}" y="${yt}" width="${x1-x0}" height="${yb-yt}" fill="#FBFCFD"/>`;
+  ticks(xl,xh).forEach(t=>s+=`<line x1="${x(t)}" x2="${x(t)}" y1="${yt}" y2="${yb}" stroke="#E3E8EE"/><text x="${x(t)}" y="${yb+16}" text-anchor="middle" font-size="11" fill="#4A5A6E">${t}</text>`);
+  ticks(yl,yh).forEach(t=>s+=`<line x1="${x0}" x2="${x1}" y1="${y(t)}" y2="${y(t)}" stroke="#E3E8EE"/><text x="${x0-8}" y="${y(t)+4}" text-anchor="end" font-size="11" fill="#4A5A6E">${t}</text>`);
+  const mx=med(xs),my=med(ys);
+  s+=`<line x1="${x(mx)}" x2="${x(mx)}" y1="${yt}" y2="${yb}" stroke="#1C2430" stroke-dasharray="6 4"/><line x1="${x0}" x2="${x1}" y1="${y(my)}" y2="${y(my)}" stroke="#1C2430" stroke-dasharray="6 4"/>`;
+  s+=`<text x="${(x0+x1)/2}" y="${H-8}" text-anchor="middle" font-size="11" font-weight="700" fill="#0C2340">${M[a][0]}${M[a][1]?' ('+M[a][1]+')':''}</text><text transform="translate(14 ${(yt+yb)/2}) rotate(-90)" text-anchor="middle" font-size="11" font-weight="700" fill="#0C2340">${M[b][0]}${M[b][1]?' ('+M[b][1]+')':''}</text>`;
+  P.forEach((p,i)=>s+=`<circle cx="${x(p[a])}" cy="${y(p[b])}" r="5.5" fill="#9FB4CC" fill-opacity=".8" stroke="#0C2340" stroke-width="1.3" data-i="${i}"/>`);
+  const ma=xs.reduce((t,v)=>t+v,0)/NM,mb=ys.reduce((t,v)=>t+v,0)/NM;
+  const r=xs.reduce((t,v,i)=>t+(v-ma)*(ys[i]-mb),0)/Math.sqrt(xs.reduce((t,v)=>t+(v-ma)**2,0)*ys.reduce((t,v)=>t+(v-mb)**2,0));
+  SC={a,b,x,y,r};
+  return `<svg class="sc" viewBox="0 0 ${W} ${H}" role="img" aria-label="${M[b][0]} versus ${M[a][0]}">${s}<g class="hl" pointer-events="none"></g></svg><div class="tip" role="status"></div>`}
+function page3(){const sc=scatter(),r=SC.r,st=Math.abs(r)>=.6?'strong':Math.abs(r)>=.3?'moderate':'weak';
+  return `<div class="band"></div><div class="inner">${lhead()}<h1>How the metrics relate</h1>
+  ${pick([['X AXIS',chips('sx',S.sx,MK)],['Y AXIS',chips('sy',S.sy,MK)]])}
+  <div class="fig">${sc}</div>
+  <p class="body">Across these ${NM} rookies, ${M[S.sx][0]} and ${M[S.sy][0]} have a ${S.sx===S.sy?'perfect':st+(r<0?' negative':' positive')} correlation (r = ${r.toFixed(2)}). Dashed lines mark the rookie median on each axis, so the four corners separate players who sit above or below the median on both measures.</p>
+  ${note('Each dot is one rookie. Hover over a dot to see the player and both values. Correlation describes this one group and one season of ${NM} players, so it should be read as a pattern in the data rather than a rule.','How to read this')}
+  ${foot(3)}</div>`}
+
+function page4(){
+  const Q={};RATE.forEach(k=>Q[k]=[q(col(k),.25),q(col(k),.75)]);
+  const H=[['n','Player','l'],['age','Age'],['pa','PA'],['spd','Avg. Bat Speed (mph)'],['sw','Swing %'],['wh','Whiff %'],['zs','Zone Swing %'],['os','Chase %'],['izc','Zone Contact %']];
+  const R=[...P].sort((a,b)=>S.sort==='n'?-S.dir*a.n.localeCompare(b.n):S.dir*(a[S.sort]-b[S.sort]));
+  const arr=k=>S.sort===k?(S.dir>0?' ▲':' ▼'):'';
+  const th=H.map(([k,l,c])=>`<th class="${c==='l'?'':'n'}"><button type="button" data-act="sort" data-v="${k}">${l}${arr(k)}</button></th>`).join('');
+  const tr=R.map(p=>`<tr><td><a class="plink" href="${url(p)}" target="_blank" rel="noopener">${nm(p)}</a></td>${H.slice(1).map(([k])=>{const c=RATE.includes(k)?(p[k]>=Q[k][1]?' up':p[k]<=Q[k][0]?' dn':''):'';return `<td class="n${c}">${fv(k,p[k])}</td>`}).join('')}</tr>`).join('');
+  return `<div class="band"></div><div class="inner">${lhead()}<h1>Player detail</h1>
+  <div class="tw"><table><thead><tr>${th}</tr></thead><tbody>${tr}</tbody></table></div>
+  <p class="small">Click a column heading to sort. Red values are in the top quartile of the group for that metric and blue values are in the bottom quartile, which describes position in the group and is not a judgment of good or bad. Player names link to their Baseball Savant pages.</p>
+  ${foot(4)}</div>`}
+
+function page5(){
+  const li=a=>`<ul class="blist">${a.map(x=>`<li>${x}</li>`).join('')}</ul>`;
+  return `<div class="band"></div><div class="inner">${lhead()}<h1>Data notes and limitations</h1>
+  <p class="body">These notes describe where the numbers come from and what to keep in mind when reading the pages.</p>
+  <h2>Players and sample</h2>${li([`The report includes ${NM} players from the 2026 Baseball Savant custom leaderboard, limited to rookies as defined by MLB’s rookie eligibility rules.`,`Plate appearances range from ${PMIN} to ${PMAX}, and ${N250} of the ${NM} players have 250 or more. Rates for players near the minimum move more with each additional swing than rates for players with a full season.`,'Medians count each player once, whatever his number of plate appearances.'])}
+  <h2>Metric definitions</h2>${li(['<b>Swing %:</b> share of all pitches the batter swung at.','<b>Whiff %:</b> share of swings that missed.','<b>Zone Swing %</b> and <b>Chase %:</b> swing rate on pitches inside and outside the strike zone.','<b>Zone Contact %:</b> share of swings that made contact on pitches inside the zone.','<b>Avg. Bat Speed:</b> average bat speed in mph from Statcast bat tracking.'])}
+  <h2>Limitations</h2>${li(['Swing length was in the source file, but it is empty for every player, so it is left out of this report.','Changes are descriptive. There is no significance or smallest-worthwhile-change threshold, and red and blue only show position relative to the group median or quartiles.','Rates here are season totals, so they do not show how a player changed over the year.'])}
+  ${foot(5)}</div>`}
+
+const PG={p1:page1,p2:page2,p3:page3,p4:page4,p5:page5},SEC={bm:'p2',sx:'p3',sy:'p3',sort:'p4'};
+const app=document.getElementById('app');
+app.innerHTML=Object.keys(PG).map(id=>`<section class="sheet" id="${id}"></section>`).join('');
+const draw=id=>{document.getElementById(id).innerHTML=PG[id]()};Object.keys(PG).forEach(draw);
+const place=(tip,fig,e)=>{tip.style.display='block';const fr=fig.getBoundingClientRect();let l=e.clientX-fr.left+14,t=e.clientY-fr.top-tip.offsetHeight-12;if(l+tip.offsetWidth>fr.width)l=Math.max(0,fr.width-tip.offsetWidth);if(t<0)t=e.clientY-fr.top+14;tip.style.left=l+'px';tip.style.top=t+'px'};
+app.addEventListener('pointermove',e=>{
+  const g=e.target.closest&&e.target.closest('svg.dots g[data-r]');
+  if(g&&DOT){const svg=g.ownerSVGElement,tip=svg.parentNode.querySelector('.tip'),p=DOT.R[+g.dataset.r],k=DOT.k,d=p[k]-DOT.m;
+    tip.innerHTML=`<b>${nm(p)}</b> · age ${p.age}, ${p.pa} PA<br>${M[k][0]}: <b>${fv(k,p[k])}${M[k][1]==='mph'?' mph':M[k][1]}</b> · rank ${+g.dataset.r+1} of ${NM}<br>vs. median: <b>${d>0?'+':d<0?'−':''}${Math.abs(d).toFixed(1)}</b>`;return place(tip,svg.parentNode,e)}
+  const sv=e.target.closest&&e.target.closest('svg.sc');
+  if(sv&&SC){const tip=sv.parentNode.querySelector('.tip'),pt=sv.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const m=sv.getScreenCTM();if(!m)return;const c=pt.matrixTransform(m.inverse());
+    let best=null;P.forEach((p,i)=>{const d=Math.hypot(SC.x(p[SC.a])-c.x,SC.y(p[SC.b])-c.y);if(!best||d<best.d)best={d,p}});
+    const hl=sv.querySelector('.hl');
+    if(best.d>16){tip.style.display='none';hl.innerHTML='';return}
+    const p=best.p;hl.innerHTML=`<circle cx="${SC.x(p[SC.a])}" cy="${SC.y(p[SC.b])}" r="8" fill="none" stroke="#D50032" stroke-width="2.4"/>`;
+    tip.innerHTML=`<b>${nm(p)}</b> · age ${p.age}, ${p.pa} PA<br>${M[SC.a][0]}: <b>${fv(SC.a,p[SC.a])}</b><br>${M[SC.b][0]}: <b>${fv(SC.b,p[SC.b])}</b>`;place(tip,sv.parentNode,e)}});
+app.addEventListener('pointerout',e=>{const v=e.target.closest&&e.target.closest('svg.dots,svg.sc');if(v&&!v.contains(e.relatedTarget)){const t=v.parentNode.querySelector('.tip');if(t)t.style.display='none';const h=v.querySelector('.hl');if(h)h.innerHTML=''}});
+app.addEventListener('click',e=>{const b=e.target.closest('button[data-act]');if(!b||(b.getAttribute('aria-pressed')==='true'))return;
+  const a=b.dataset.act,v=b.dataset.v;
+  if(a==='sort'){if(S.sort===v)S.dir*=-1;else{S.sort=v;S.dir=v==='n'?1:-1}}else S[a]=v;
+  draw(SEC[a]);const nb=document.querySelector(`#${SEC[a]} button[data-act="${a}"][data-v="${v}"]`);if(nb)nb.focus({preventScroll:true})});
+})();
+</script></body></html>
